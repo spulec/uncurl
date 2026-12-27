@@ -46,7 +46,7 @@ def parse_context(curl_command):
         method = parsed_args.X.lower()
 
     cookie_dict = OrderedDict()
-    for cookie in parsed_args.cookie.split('; '):
+    for cookie in filter(None, parsed_args.cookie.split("; ")):
         key, val = cookie.split('=', 1)
         cookie_dict[key] = val        
     
