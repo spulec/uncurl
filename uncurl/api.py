@@ -100,9 +100,13 @@ def parse_context(curl_command):
 def parse(curl_command, **kargs):
     parsed_context = parse_context(curl_command)
 
+    # The method becomes an attribute name in the generated code.
+    if not parsed_context.method.isalpha():
+        raise ValueError('Invalid request method: {!r}'.format(parsed_context.method))
+
     data_token = ''
     if parsed_context.data:
-        data_token = '{}data=\'{}\',\n'.format(BASE_INDENT, parsed_context.data)
+        data_token = '{}data={!r},\n'.format(BASE_INDENT, parsed_context.data)
 
     verify_token = ''
     if parsed_context.verify:
@@ -118,7 +122,7 @@ def parse(curl_command, **kargs):
 
     formatter = {
         'method': parsed_context.method,
-        'url': parsed_context.url,
+        'url': json.dumps(parsed_context.url, ensure_ascii=False),
         'data_token': data_token,
         'headers_token': "{}headers={}".format(BASE_INDENT, dict_to_pretty_string(parsed_context.headers)),
         'cookies_token': "{}cookies={}".format(BASE_INDENT, dict_to_pretty_string(parsed_context.cookies)),
@@ -128,7 +132,7 @@ def parse(curl_command, **kargs):
         'proxies': proxy_data
     }
 
-    return """requests.{method}("{url}",
+    return """requests.{method}({url},
 {requests_kargs}{data_token}{headers_token},
 {cookies_token},
 {auth},{proxies},{security_token}
